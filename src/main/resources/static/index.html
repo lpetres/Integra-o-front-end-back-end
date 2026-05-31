@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Endereços</title>
+</head>
+<body>
+
+<h2>Cadastro de Endereços</h2>
+
+<label>CEP:</label>
+<input type="text" id="cep">
+<br><br>
+
+<label>Rua:</label>
+<input type="text" id="rua">
+<br><br>
+
+<label>Bairro:</label>
+<input type="text" id="bairro">
+<br><br>
+
+<label>Cidade:</label>
+<input type="text" id="cidade">
+<br><br>
+
+<button onclick="buscarEndereco()">
+    Buscar endereço pelo CEP
+</button>
+
+<button onclick="criarEndereco()">
+    Criar novo
+</button>
+
+<button onclick="apagarEndereco()">
+    Apagar pelo CEP
+</button>
+
+<button onclick="listarEnderecos()">
+    Listar todos os endereços
+</button>
+
+<hr>
+
+<div id="resultado"></div>
+
+<script>
+
+    async function buscarEndereco() {
+
+        let cep = document.getElementById("cep").value;
+
+        const resposta =
+            await fetch(`/address/${cep}`);
+
+        if(resposta.ok){
+
+            const endereco =
+                await resposta.json();
+
+            document.getElementById("rua").value =
+                endereco.rua;
+
+            document.getElementById("bairro").value =
+                endereco.bairro;
+
+            document.getElementById("cidade").value =
+                endereco.cidade;
+
+        }else{
+            alert("CEP não encontrado");
+        }
+    }
+
+    async function criarEndereco() {
+
+        const endereco = {
+            cep: document.getElementById("cep").value,
+            rua: document.getElementById("rua").value,
+            bairro: document.getElementById("bairro").value,
+            cidade: document.getElementById("cidade").value
+        };
+
+        const resposta =
+            await fetch("/address", {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+                body:
+                    JSON.stringify(endereco)
+            });
+
+        if(resposta.ok){
+            alert("Endereço cadastrado!");
+        }
+    }
+
+    async function apagarEndereco() {
+
+        let cep =
+            document.getElementById("cep").value;
+
+        const resposta =
+            await fetch(`/address/${cep}`, {
+                method: "DELETE"
+            });
+
+        if(resposta.ok){
+            alert("Endereço removido!");
+        }else{
+            alert("CEP não encontrado!");
+        }
+    }
+
+    async function listarEnderecos() {
+
+        const resposta =
+            await fetch("/address");
+
+        const lista =
+            await resposta.json();
+
+        let texto = "";
+
+        lista.forEach(endereco => {
+
+            texto += `
+            <p>
+            CEP: ${endereco.cep}<br>
+            Rua: ${endereco.rua}<br>
+            Bairro: ${endereco.bairro}<br>
+            Cidade: ${endereco.cidade}
+            </p>
+            <hr>
+        `;
+        });
+
+        document.getElementById("resultado")
+            .innerHTML = texto;
+    }
+
+</script>
+
+</body>
+</html>
